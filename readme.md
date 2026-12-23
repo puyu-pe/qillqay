@@ -51,6 +51,46 @@ without waiting for a cold start each time. `make down` stops it.
 - PHP 7.4
 - Binario wkhtmltopdf 0.12.6 (mínimo) https://wkhtmltopdf.org/
 
+## Unit-price decimals
+
+In both ticket and A4 documents, unit prices use at least two decimal places.
+Additional significant decimals are preserved without rounding; unnecessary
+trailing zeros are removed: `12.000000` becomes `12.00`, `12.300000` becomes
+`12.30`, and `12.345600` becomes `12.3456`.
+
+For custom documents, this rule applies to the `mtoPrecioUnitario` field,
+including columns declared as `currency` or `number`; their `decimals` setting
+does not truncate unit prices. Other custom fields, quantities, totals and
+calculations retain their existing behavior and formatting. Existing thousands
+separators are preserved for each output path.
+
+## Ticket summary alignment
+
+Custom ticket summaries align their amounts with the last product column.
+The label uses the preceding column and remaining columns are spanned
+automatically; legacy `detailsSummary[].colspan` values do not shift the summary.
+Single-column tickets keep label and amount in the same cell. Summary values,
+standard tickets and A4 output are unchanged by this alignment rule.
+
+## Automatic ticket height
+
+PDF tickets generated with `Generate::fromObject()` use the complete printed
+content to determine their height. Product descriptions, logos, totals and the
+footer fit on one continuous page; the existing 80 mm width and print scaling
+are preserved. A4 output, HTML output and explicit heights supplied to
+`Generate::fromHtml()` are unchanged.
+
+Sizing renders a temporary 5000 mm ticket, reads an end-of-content link's printed
+PDF coordinates, then renders the original HTML at the measured height. The
+temporary link is not included in the delivered PDF. This requires two renderer
+invocations rather than one and is validated with wkhtmltopdf 0.12.6.
+
+Tickets must fit below 5000 mm. Forced page breaks and CSS that depends on page
+height, as well as assets that change between the two renders, are not supported
+for continuous sizing. Measurement failures or a final PDF with multiple pages
+are rejected through the existing generation error path rather than falling
+back to the product-count estimate. No additional production dependency is needed.
+
 ## Instalación
 - Ejecutar el comando:
 

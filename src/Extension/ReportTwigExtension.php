@@ -22,6 +22,7 @@ class ReportTwigExtension extends AbstractExtension
             new TwigFilter('catalog', [DocumentFilter::class, 'getValueCatalog']),
             new TwigFilter('image_b64', [ImageFilter::class, 'toBase64']),
             new TwigFilter('n_format', [FormatFilter::class, 'number']),
+            new TwigFilter('unit_price', [FormatFilter::class, 'unitPrice']),
         ];
     }
 
