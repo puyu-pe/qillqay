@@ -220,14 +220,21 @@
 
 				{% if isCustom %}
 
+					{% set summaryColumns = doc.detailsHeader|length %}
 					{% for summary in doc.detailsSummary %}
-						{% set cellColspan = summary.colspan is not empty ? summary.colspan : "1" %}
 						<tr class="right">
-							<td colspan="{{ cellColspan }}"></td>
+							{% if summaryColumns > 2 %}
+								<td colspan="{{ summaryColumns - 2 }}"></td>
+							{% endif %}
+							{% if summaryColumns > 1 %}
+								<td align="right">
+									<strong>{{ summary.title }}:</strong>
+								</td>
+							{% endif %}
 							<td align="right">
-								<strong>{{ summary.title }}:</strong>
-							</td>
-							<td width="120" align="right">
+								{% if summaryColumns < 2 %}
+									<strong>{{ summary.title }}:</strong>
+								{% endif %}
 								<span>{{ summary.value }}</span>
 							</td>
 						</tr>

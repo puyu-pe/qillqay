@@ -64,6 +64,14 @@ does not truncate unit prices. Other custom fields, quantities, totals and
 calculations retain their existing behavior and formatting. Existing thousands
 separators are preserved for each output path.
 
+## Ticket summary alignment
+
+Custom ticket summaries align their amounts with the last product column.
+The label uses the preceding column and remaining columns are spanned
+automatically; legacy `detailsSummary[].colspan` values do not shift the summary.
+Single-column tickets keep label and amount in the same cell. Summary values,
+standard tickets and A4 output are unchanged by this alignment rule.
+
 ## Automatic ticket height
 
 PDF tickets generated with `Generate::fromObject()` use the complete printed
