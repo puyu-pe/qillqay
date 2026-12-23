@@ -51,6 +51,25 @@ without waiting for a cold start each time. `make down` stops it.
 - PHP 7.4
 - Binario wkhtmltopdf 0.12.6 (mínimo) https://wkhtmltopdf.org/
 
+## Automatic ticket height
+
+PDF tickets generated with `Generate::fromObject()` use the complete printed
+content to determine their height. Product descriptions, logos, totals and the
+footer fit on one continuous page; the existing 80 mm width and print scaling
+are preserved. A4 output, HTML output and explicit heights supplied to
+`Generate::fromHtml()` are unchanged.
+
+Sizing renders a temporary 5000 mm ticket, reads an end-of-content link's printed
+PDF coordinates, then renders the original HTML at the measured height. The
+temporary link is not included in the delivered PDF. This requires two renderer
+invocations rather than one and is validated with wkhtmltopdf 0.12.6.
+
+Tickets must fit below 5000 mm. Forced page breaks and CSS that depends on page
+height, as well as assets that change between the two renders, are not supported
+for continuous sizing. Measurement failures or a final PDF with multiple pages
+are rejected through the existing generation error path rather than falling
+back to the product-count estimate. No additional production dependency is needed.
+
 ## Instalación
 - Ejecutar el comando:
 
