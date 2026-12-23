@@ -51,6 +51,19 @@ without waiting for a cold start each time. `make down` stops it.
 - PHP 7.4
 - Binario wkhtmltopdf 0.12.6 (mínimo) https://wkhtmltopdf.org/
 
+## Unit-price decimals
+
+In both ticket and A4 documents, unit prices use at least two decimal places.
+Additional significant decimals are preserved without rounding; unnecessary
+trailing zeros are removed: `12.000000` becomes `12.00`, `12.300000` becomes
+`12.30`, and `12.345600` becomes `12.3456`.
+
+For custom documents, this rule applies to the `mtoPrecioUnitario` field,
+including columns declared as `currency` or `number`; their `decimals` setting
+does not truncate unit prices. Other custom fields, quantities, totals and
+calculations retain their existing behavior and formatting. Existing thousands
+separators are preserved for each output path.
+
 ## Automatic ticket height
 
 PDF tickets generated with `Generate::fromObject()` use the complete printed
