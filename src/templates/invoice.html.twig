@@ -250,6 +250,9 @@
                                                         {% if value is null or value is same as('') %}
                                                             {{ header.null_as|default('') }}
 
+                                                        {% elseif header.field == 'mtoPrecioUnitario' %}
+                                                            {{ value|unit_price(type in ['number','currency'] ? ',' : '') }}
+
                                                         {% elseif type == 'number' %}
                                                             {# number: formato simple; decimales por defecto = 0 (ajustable) #}
                                                             {% set decimals = header.decimals|default(0) %}
@@ -291,7 +294,7 @@
 													<div style="">{{ det.descripcion|raw }}</div>
 												</td>
 												<td align="right">
-													{{ det.mtoPrecioUnitario|number_format }}
+													{{ det.mtoPrecioUnitario|default(0)|unit_price(',') }}
 												</td>
 												<td align="right">
 													{{ (det.mtoPrecioUnitario * det.cantidad)|number_format }}

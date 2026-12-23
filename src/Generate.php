@@ -52,7 +52,8 @@ class Generate
                 'format' => $format,
                 'size' => $size,
                 'env' => $env,
-                'wkhtmlPath' => $wkhtmlPath
+                'wkhtmlPath' => $wkhtmlPath,
+                'autoTicketHeight' => $size === 'ticket'
             ];
 
             return self::runGeneration($html, $data, $params);
@@ -96,12 +97,22 @@ class Generate
 
                 $options = self::getOptions($data, $params);
                 $options['binary'] = $params['wkhtmlPath'];
+                if (!empty($params['autoTicketHeight'])) {
+                    $options['page-height'] = TicketHeight::measure($html, $options) . 'mm';
+                }
 
                 $filename = self::generateName($data);
 
                 $pdf = new Pdf($options);
 
                 $pdf->addPage($html);
+                if (!empty($params['autoTicketHeight'])) {
+                    $content = $pdf->toString();
+                    if ($content === false) {
+                        throw new Exception('Could not render ticket: ' . $pdf->getError());
+                    }
+                    TicketHeight::assertSinglePage($content);
+                }
 
                 if ($params['env'] == 'test' || $params['format'] == 'file') {
                     $tempFilePath = sys_get_temp_dir() . '/' . $filename;
